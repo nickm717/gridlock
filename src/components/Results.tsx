@@ -99,8 +99,13 @@ export function ShareButton({ text }: { text: string }) {
   async function share() {
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-        await navigator.share({ text });
-        return;
+        try {
+          await navigator.share({ text });
+          return;
+        } catch (e) {
+          if ((e as Error).name === "AbortError") return;
+          // Share sheet unavailable (e.g. embedded frame): fall back to clipboard.
+        }
       }
       await navigator.clipboard.writeText(text);
       setStatus("copied");
